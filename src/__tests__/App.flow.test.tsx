@@ -230,4 +230,74 @@ describe('App flow', () => {
     expect(generateDemoAnalysisSpy).toHaveBeenCalledTimes(2);
     expect(generateDemoAnalysisSpy.mock.calls[0][0]).toBe(generateDemoAnalysisSpy.mock.calls[1][0]);
   });
+
+  it('normalizes analysis presentation to the highest-probability top five candidates', async () => {
+    vi.spyOn(analysisModule, 'generateDemoAnalysis').mockReturnValue({
+      ...demoScenarios[0],
+      topCandidate: {
+        ...demoScenarios[0].topCandidate,
+        label: '旧的摘要候选',
+        probability: 12,
+        color: '#111111',
+      },
+      candidates: [
+        {
+          label: '第五候选',
+          probability: 11,
+          color: '#555555',
+          description: '第五名',
+        },
+        {
+          label: '第六候选',
+          probability: 9,
+          color: '#666666',
+          description: '第六名',
+        },
+        {
+          label: '最高候选',
+          probability: 30,
+          color: '#101010',
+          description: '最高',
+        },
+        {
+          label: '第三候选',
+          probability: 18,
+          color: '#333333',
+          description: '第三名',
+        },
+        {
+          label: '第二候选',
+          probability: 22,
+          color: '#222222',
+          description: '第二名',
+        },
+        {
+          label: '第四候选',
+          probability: 10,
+          color: '#444444',
+          description: '第四名',
+        },
+      ],
+    });
+
+    render(<App />);
+
+    const file = new File(['voice'], 'sample.mp3', { type: 'audio/mpeg' });
+    fireEvent.change(screen.getByLabelText('上传方言音频'), {
+      target: { files: [file] },
+    });
+    fireEvent.click(screen.getByRole('button', { name: '开始分析' }));
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3600);
+    });
+
+    expect(
+      screen.getByRole('heading', { name: '最高候选' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('概率参考 30%')).toBeInTheDocument();
+    expect(screen.queryByText('旧的摘要候选')).not.toBeInTheDocument();
+    expect(screen.queryByText('第六候选')).not.toBeInTheDocument();
+    expect(screen.getByText('第五候选')).toBeInTheDocument();
+  });
 });

@@ -18,8 +18,11 @@ export function RegionPieChart({ candidates }: RegionPieChartProps) {
         cx="50%"
         cy="50%"
       >
-        {candidates.map((candidate) => (
-          <Cell key={candidate.label} fill={candidate.color} />
+        {candidates.map((candidate, index) => (
+          <Cell
+            key={`${candidate.label}-${index}`}
+            fill={candidate.color}
+          />
         ))}
       </Pie>
       <Tooltip formatter={(value: number) => [`${value}%`, '概率参考']} />

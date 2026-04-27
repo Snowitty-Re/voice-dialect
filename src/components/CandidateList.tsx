@@ -12,8 +12,8 @@ export function CandidateList({ candidates }: CandidateListProps) {
         <h2>可能区域列表</h2>
       </div>
       <ul className="candidate-list">
-        {candidates.map((candidate) => (
-          <li className="candidate-item" key={candidate.label}>
+        {candidates.map((candidate, index) => (
+          <li className="candidate-item" key={`${candidate.label}-${index}`}>
             <div className="candidate-title">
               <span
                 className="candidate-dot"

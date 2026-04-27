@@ -12,6 +12,7 @@ import type { DialectAnalysisResult } from './types/dialect';
 
 const ANALYSIS_STAGE_INTERVAL = 1200;
 const TOTAL_STAGE_COUNT = 3;
+const DISPLAY_CANDIDATE_LIMIT = 5;
 
 function getFileAnalysisSeed(file: File) {
   const metadata = `${file.name}:${file.size}:${file.type}`;
@@ -22,6 +23,33 @@ function getFileAnalysisSeed(file: File) {
   }
 
   return hash;
+}
+
+function normalizeAnalysisForDisplay(
+  rawAnalysis: DialectAnalysisResult,
+): DialectAnalysisResult {
+  const sortedCandidates = [...rawAnalysis.candidates]
+    .sort((left, right) => right.probability - left.probability)
+    .slice(0, DISPLAY_CANDIDATE_LIMIT);
+  const highestProbabilityCandidate = sortedCandidates[0];
+
+  if (!highestProbabilityCandidate) {
+    return {
+      ...rawAnalysis,
+      candidates: sortedCandidates,
+    };
+  }
+
+  return {
+    ...rawAnalysis,
+    candidates: sortedCandidates,
+    topCandidate: {
+      ...rawAnalysis.topCandidate,
+      label: highestProbabilityCandidate.label,
+      probability: highestProbabilityCandidate.probability,
+      color: highestProbabilityCandidate.color,
+    },
+  };
 }
 
 export default function App() {
@@ -62,6 +90,10 @@ export default function App() {
   const readyToAnalyze = useMemo(
     () => Boolean(selectedFile && audioUrl && !isAnalyzing),
     [audioUrl, isAnalyzing, selectedFile],
+  );
+  const displayAnalysis = useMemo(
+    () => (analysis ? normalizeAnalysisForDisplay(analysis) : null),
+    [analysis],
   );
 
   const clearPreviewState = () => {
@@ -151,17 +183,17 @@ export default function App() {
       </section>
 
       {isAnalyzing ? <AnalysisProgress stageIndex={stageIndex} /> : null}
-      {analysis ? (
+      {displayAnalysis ? (
         <>
           <section className="result-grid">
-            <ResultSummary analysis={analysis} />
-            <RegionPieChart candidates={analysis.candidates} />
+            <ResultSummary analysis={displayAnalysis} />
+            <RegionPieChart candidates={displayAnalysis.candidates} />
           </section>
           <section className="result-grid result-grid-bottom">
-            <CandidateList candidates={analysis.candidates} />
+            <CandidateList candidates={displayAnalysis.candidates} />
             <SignalTags
-              signals={analysis.signals}
-              disclaimer={analysis.disclaimer}
+              signals={displayAnalysis.signals}
+              disclaimer={displayAnalysis.disclaimer}
             />
           </section>
           <div className="reset-row">

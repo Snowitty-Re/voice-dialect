@@ -11,8 +11,8 @@ export function SignalTags({ signals, disclaimer }: SignalTagsProps) {
         <h2>概率判断说明</h2>
       </div>
       <div className="signal-list">
-        {signals.map((signal) => (
-          <span className="signal-chip" key={signal}>
+        {signals.map((signal, index) => (
+          <span className="signal-chip" key={`${signal}-${index}`}>
             {signal}
           </span>
         ))}
