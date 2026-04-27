@@ -1,0 +1,95 @@
+:root {
+  color-scheme: dark;
+  --page-bg: #0d1620;
+  --panel-bg: rgba(255, 248, 238, 0.94);
+  --panel-text: #12202d;
+  --muted-text: #536170;
+  --accent: #c76a3f;
+  --accent-soft: rgba(199, 106, 63, 0.12);
+  --border: rgba(18, 32, 45, 0.12);
+  --shadow: 0 24px 70px rgba(5, 9, 13, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  font-family: "IBM Plex Sans", "PingFang SC", "Helvetica Neue", sans-serif;
+  background:
+    radial-gradient(circle at top left, rgba(220, 128, 83, 0.18), transparent 32%),
+    radial-gradient(circle at 80% 20%, rgba(129, 174, 198, 0.2), transparent 24%),
+    linear-gradient(160deg, #0d1620, #152739 45%, #10293d);
+  color: #f5efe7;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 32px 20px 56px;
+}
+
+.hero-card {
+  width: min(720px, 100%);
+  padding: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 32px;
+  background: linear-gradient(180deg, rgba(11, 21, 31, 0.82), rgba(12, 26, 38, 0.96));
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(18px);
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 240, 224, 0.72);
+  font-size: 12px;
+}
+
+.hero-card h1 {
+  margin: 0;
+  font-family: "Noto Serif SC", "Songti SC", serif;
+  font-size: clamp(36px, 6vw, 60px);
+  line-height: 1.05;
+}
+
+.hero-copy {
+  margin: 18px 0 10px;
+  max-width: 34rem;
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+.hero-note {
+  margin: 0;
+  color: rgba(245, 239, 231, 0.74);
+  line-height: 1.7;
+}
+
+.hero-actions {
+  margin-top: 28px;
+}
+
+.primary-button {
+  border: 0;
+  border-radius: 999px;
+  padding: 14px 22px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fefbf5;
+  background: var(--accent);
+}
+
+.primary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
