@@ -27,24 +27,45 @@ describe('generateDemoAnalysis', () => {
     const result = generateDemoAnalysis(0.5);
 
     expect(result.topCandidate.label).toBe('四川省成都市双流区');
+    expect(result.topCandidate.description).toBe(
+      '候选结果在成渝交界语音带中最靠近成都平原一侧。',
+    );
     expect(result.candidates).toHaveLength(5);
   });
 
   it('falls back to a valid scenario when the seed is not finite', () => {
     const result = generateDemoAnalysis(Number.NaN);
+    const highestCandidate = result.candidates.reduce((highest, candidate) =>
+      candidate.probability > highest.probability ? candidate : highest,
+    );
 
     expect(result.candidates).toHaveLength(5);
-    expect(result.candidates.some((candidate) => candidate === result.topCandidate)).toBe(
-      true,
-    );
+    expect(result.topCandidate.label).toBe(highestCandidate.label);
+    expect(result.topCandidate.probability).toBe(highestCandidate.probability);
+    expect(result.topCandidate.color).toBe(highestCandidate.color);
   });
 
-  it('keeps topCandidate aligned with the highest-probability candidate', () => {
+  it('keeps topCandidate aligned with the highest-probability candidate identity', () => {
     const result = generateDemoAnalysis(2);
     const highestCandidate = result.candidates.reduce((highest, candidate) =>
       candidate.probability > highest.probability ? candidate : highest,
     );
 
-    expect(result.topCandidate).toEqual(highestCandidate);
+    expect(result.topCandidate.label).toBe(highestCandidate.label);
+    expect(result.topCandidate.probability).toBe(highestCandidate.probability);
+    expect(result.topCandidate.color).toBe(highestCandidate.color);
+    expect(result.topCandidate.description).toBe('候选点集中在长株潭与湘北过渡区域。');
+  });
+
+  it('preserves the planned topCandidate summary description for each scenario', () => {
+    expect(generateDemoAnalysis(0).topCandidate.description).toBe(
+      '候选结果在成渝交界语音带中最靠近成都平原一侧。',
+    );
+    expect(generateDemoAnalysis(1).topCandidate.description).toBe(
+      '候选结果在闽南沿海音色中最接近晋江一带。',
+    );
+    expect(generateDemoAnalysis(2).topCandidate.description).toBe(
+      '候选点集中在长株潭与湘北过渡区域。',
+    );
   });
 });

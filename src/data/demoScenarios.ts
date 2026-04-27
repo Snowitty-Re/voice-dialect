@@ -2,6 +2,7 @@ import type { DialectAnalysisResult, DialectCandidate } from '../types/dialect';
 
 type ScenarioDefinition = Omit<DialectAnalysisResult, 'topCandidate'> & {
   candidates: [DialectCandidate, ...DialectCandidate[]];
+  topCandidateDescription: string;
 };
 
 function getTopCandidate(candidates: ScenarioDefinition['candidates']) {
@@ -13,14 +14,20 @@ function getTopCandidate(candidates: ScenarioDefinition['candidates']) {
 function createScenario(
   scenario: ScenarioDefinition,
 ): DialectAnalysisResult {
+  const winningCandidate = getTopCandidate(scenario.candidates);
+
   return {
     ...scenario,
-    topCandidate: getTopCandidate(scenario.candidates),
+    topCandidate: {
+      ...winningCandidate,
+      description: scenario.topCandidateDescription,
+    },
   };
 }
 
 export const demoScenarios: DialectAnalysisResult[] = [
   createScenario({
+    topCandidateDescription: '候选结果在成渝交界语音带中最靠近成都平原一侧。',
     candidates: [
       {
         label: '四川省成都市双流区',
@@ -61,6 +68,7 @@ export const demoScenarios: DialectAnalysisResult[] = [
       '该结果为演示型概率推断，仅用于展示地域口音候选分布，不代表精确籍贯、常住地或严格语言学判定。',
   }),
   createScenario({
+    topCandidateDescription: '候选结果在闽南沿海音色中最接近晋江一带。',
     candidates: [
       {
         label: '福建省泉州市晋江市陈埭镇',
@@ -101,6 +109,7 @@ export const demoScenarios: DialectAnalysisResult[] = [
       '该结果为演示型概率推断，仅用于展示地域口音候选分布，不代表精确籍贯、常住地或严格语言学判定。',
   }),
   createScenario({
+    topCandidateDescription: '候选点集中在长株潭与湘北过渡区域。',
     candidates: [
       {
         label: '湖南省长沙市望城区',
