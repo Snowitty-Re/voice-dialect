@@ -7,5 +7,5 @@ export function generateDemoAnalysis(seed?: number): DialectAnalysisResult {
       ? Math.abs(Math.trunc(seed)) % demoScenarios.length
       : Math.floor(Math.random() * demoScenarios.length);
 
-  return demoScenarios[index];
+  return structuredClone(demoScenarios[index]);
 }

@@ -74,4 +74,17 @@ describe('generateDemoAnalysis', () => {
 
     expect(result).not.toHaveProperty('topCandidateDescription');
   });
+
+  it('returns an isolated copy so fixture data cannot be mutated globally', () => {
+    const firstResult = generateDemoAnalysis(0);
+    firstResult.topCandidate.label = 'mutated top candidate';
+    firstResult.candidates[0].label = 'mutated candidate';
+    firstResult.signals[0] = 'mutated signal';
+
+    const secondResult = generateDemoAnalysis(0);
+
+    expect(secondResult.topCandidate.label).toBe('四川省成都市双流区');
+    expect(secondResult.candidates[0].label).toBe('四川省成都市双流区');
+    expect(secondResult.signals[0]).toBe('语调上扬明显');
+  });
 });
