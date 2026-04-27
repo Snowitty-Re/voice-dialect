@@ -1,4 +1,97 @@
+import { useEffect, useMemo, useState } from 'react';
+import { AnalysisProgress } from './components/AnalysisProgress';
+import { AudioPreview } from './components/AudioPreview';
+import { UploadPanel } from './components/UploadPanel';
+import { generateDemoAnalysis } from './lib/generateDemoAnalysis';
+import { validateAudioFile } from './lib/fileValidation';
+import type { DialectAnalysisResult } from './types/dialect';
+
+const ANALYSIS_STAGE_INTERVAL = 1200;
+const TOTAL_STAGE_COUNT = 3;
+
 export default function App() {
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [stageIndex, setStageIndex] = useState(0);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [analysis, setAnalysis] = useState<DialectAnalysisResult | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (audioUrl) {
+        URL.revokeObjectURL(audioUrl);
+      }
+    };
+  }, [audioUrl]);
+
+  useEffect(() => {
+    if (!isAnalyzing) {
+      return;
+    }
+
+    const timers = [
+      window.setTimeout(() => setStageIndex(1), ANALYSIS_STAGE_INTERVAL),
+      window.setTimeout(() => setStageIndex(2), ANALYSIS_STAGE_INTERVAL * 2),
+      window.setTimeout(() => {
+        setAnalysis(generateDemoAnalysis());
+        setIsAnalyzing(false);
+      }, ANALYSIS_STAGE_INTERVAL * TOTAL_STAGE_COUNT),
+    ];
+
+    return () => {
+      timers.forEach((timer) => window.clearTimeout(timer));
+    };
+  }, [isAnalyzing]);
+
+  const readyToAnalyze = useMemo(
+    () => Boolean(selectedFile && audioUrl && !isAnalyzing),
+    [audioUrl, isAnalyzing, selectedFile],
+  );
+
+  const handleFileSelect = (file: File) => {
+    const validation = validateAudioFile(file);
+
+    if (!validation.ok) {
+      setErrorMessage(validation.message);
+      return;
+    }
+
+    if (audioUrl) {
+      URL.revokeObjectURL(audioUrl);
+    }
+
+    setErrorMessage(null);
+    setAnalysis(null);
+    setStageIndex(0);
+    setSelectedFile(file);
+    setAudioUrl(URL.createObjectURL(file));
+  };
+
+  const handleAnalyze = () => {
+    if (!selectedFile) {
+      setErrorMessage('请先选择音频文件，再开始分析。');
+      return;
+    }
+
+    setAnalysis(null);
+    setStageIndex(0);
+    setIsAnalyzing(true);
+  };
+
+  const handleReset = () => {
+    if (audioUrl) {
+      URL.revokeObjectURL(audioUrl);
+    }
+
+    setSelectedFile(null);
+    setAudioUrl(null);
+    setStageIndex(0);
+    setIsAnalyzing(false);
+    setErrorMessage(null);
+    setAnalysis(null);
+  };
+
   return (
     <main className="app-shell">
       <section className="hero-card">
@@ -8,12 +101,38 @@ export default function App() {
         <p className="hero-note">
           仅供演示，不构成严谨语言学结论或地域精准判定。
         </p>
-        <div className="hero-actions">
-          <button className="primary-button" type="button" disabled>
-            开始分析
-          </button>
-        </div>
       </section>
+
+      <section className="app-grid">
+        <UploadPanel onFileSelect={handleFileSelect} errorMessage={errorMessage} />
+        {selectedFile && audioUrl ? (
+          <AudioPreview
+            file={selectedFile}
+            audioUrl={audioUrl}
+            onAnalyze={handleAnalyze}
+            disabled={!readyToAnalyze}
+          />
+        ) : (
+          <section className="panel preview-panel panel-empty">
+            <p>上传后将在这里显示文件信息、音频预览和分析入口。</p>
+            <button className="primary-button" type="button" disabled>
+              开始分析
+            </button>
+          </section>
+        )}
+      </section>
+
+      {isAnalyzing ? <AnalysisProgress stageIndex={stageIndex} /> : null}
+      {analysis ? (
+        <section className="panel result-shell-note">
+          <p className="section-kicker">分析结果占位</p>
+          <h2>最可能接近</h2>
+          <p>结果卡片将在下一任务接入，当前先保留流程落点。</p>
+          <button className="primary-button" type="button" onClick={handleReset}>
+            重新上传，再测一次
+          </button>
+        </section>
+      ) : null}
     </main>
   );
 }
