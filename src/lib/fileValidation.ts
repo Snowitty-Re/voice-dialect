@@ -30,7 +30,10 @@ function hasSupportedAudioExtension(fileName: string) {
 }
 
 export function validateAudioFile(file: File): ValidationResult {
-  if (!SUPPORTED_TYPES.has(file.type) && !hasSupportedAudioExtension(file.name)) {
+  const hasSupportedType = SUPPORTED_TYPES.has(file.type);
+  const hasMissingType = file.type === '';
+
+  if (!hasSupportedType && (!hasMissingType || !hasSupportedAudioExtension(file.name))) {
     return {
       ok: false,
       message: '请上传 MP3、WAV、M4A 或 OGG 音频文件。',

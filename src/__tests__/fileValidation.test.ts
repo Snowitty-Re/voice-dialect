@@ -31,6 +31,15 @@ describe('validateAudioFile', () => {
     });
   });
 
+  it('rejects incompatible MIME types even when the extension looks supported', () => {
+    const file = new File(['demo'], 'fake.mp3', { type: 'text/plain' });
+
+    expect(validateAudioFile(file)).toEqual({
+      ok: false,
+      message: '请上传 MP3、WAV、M4A 或 OGG 音频文件。',
+    });
+  });
+
   it('rejects files over 12 MB', () => {
     const file = new File([new Uint8Array(12 * 1024 * 1024 + 1)], 'long.wav', {
       type: 'audio/wav',
