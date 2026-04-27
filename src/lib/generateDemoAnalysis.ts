@@ -3,8 +3,8 @@ import type { DialectAnalysisResult } from '../types/dialect';
 
 export function generateDemoAnalysis(seed?: number): DialectAnalysisResult {
   const index =
-    typeof seed === 'number'
-      ? Math.abs(seed) % demoScenarios.length
+    typeof seed === 'number' && Number.isFinite(seed)
+      ? Math.abs(Math.trunc(seed)) % demoScenarios.length
       : Math.floor(Math.random() * demoScenarios.length);
 
   return demoScenarios[index];

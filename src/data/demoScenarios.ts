@@ -1,13 +1,26 @@
-import type { DialectAnalysisResult } from '../types/dialect';
+import type { DialectAnalysisResult, DialectCandidate } from '../types/dialect';
+
+type ScenarioDefinition = Omit<DialectAnalysisResult, 'topCandidate'> & {
+  candidates: [DialectCandidate, ...DialectCandidate[]];
+};
+
+function getTopCandidate(candidates: ScenarioDefinition['candidates']) {
+  return candidates.reduce((highest, candidate) =>
+    candidate.probability > highest.probability ? candidate : highest,
+  );
+}
+
+function createScenario(
+  scenario: ScenarioDefinition,
+): DialectAnalysisResult {
+  return {
+    ...scenario,
+    topCandidate: getTopCandidate(scenario.candidates),
+  };
+}
 
 export const demoScenarios: DialectAnalysisResult[] = [
-  {
-    topCandidate: {
-      label: '四川省成都市双流区',
-      probability: 24,
-      description: '候选结果在成渝交界语音带中最靠近成都平原一侧。',
-      color: '#c76a3f',
-    },
+  createScenario({
     candidates: [
       {
         label: '四川省成都市双流区',
@@ -46,14 +59,8 @@ export const demoScenarios: DialectAnalysisResult[] = [
     signals: ['语调上扬明显', '鼻音偏重', '部分声母弱化'],
     disclaimer:
       '该结果为演示型概率推断，仅用于展示地域口音候选分布，不代表精确籍贯、常住地或严格语言学判定。',
-  },
-  {
-    topCandidate: {
-      label: '福建省泉州市晋江市陈埭镇',
-      probability: 23,
-      description: '候选结果在闽南沿海音色中最接近晋江一带。',
-      color: '#c76a3f',
-    },
+  }),
+  createScenario({
     candidates: [
       {
         label: '福建省泉州市晋江市陈埭镇',
@@ -92,14 +99,8 @@ export const demoScenarios: DialectAnalysisResult[] = [
     signals: ['连读密度较高', '尾音收束清晰', '句内节奏偏紧'],
     disclaimer:
       '该结果为演示型概率推断，仅用于展示地域口音候选分布，不代表精确籍贯、常住地或严格语言学判定。',
-  },
-  {
-    topCandidate: {
-      label: '湖南省长沙市望城区',
-      probability: 22,
-      description: '候选点集中在长株潭与湘北过渡区域。',
-      color: '#c76a3f',
-    },
+  }),
+  createScenario({
     candidates: [
       {
         label: '湖南省长沙市望城区',
@@ -138,5 +139,5 @@ export const demoScenarios: DialectAnalysisResult[] = [
     signals: ['句内停顿均匀', '齿龈音偏强', '尾段延长明显'],
     disclaimer:
       '该结果为演示型概率推断，仅用于展示地域口音候选分布，不代表精确籍贯、常住地或严格语言学判定。',
-  },
+  }),
 ];
