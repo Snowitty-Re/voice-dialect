@@ -9,13 +9,39 @@ export function UploadPanel({
   errorMessage,
   disabled,
 }: UploadPanelProps) {
+  const handleFile = (file: File | null | undefined) => {
+    if (disabled || !file) {
+      return;
+    }
+
+    onFileSelect(file);
+  };
+
   return (
     <section className="panel upload-panel">
       <div className="panel-heading">
         <p className="section-kicker">音频输入</p>
         <h2>上传一段方言片段</h2>
       </div>
-      <label className="upload-dropzone" htmlFor="audio-upload">
+      <label
+        className="upload-dropzone"
+        htmlFor="audio-upload"
+        onDragOver={(event) => {
+          if (disabled) {
+            return;
+          }
+
+          event.preventDefault();
+        }}
+        onDrop={(event) => {
+          if (disabled) {
+            return;
+          }
+
+          event.preventDefault();
+          handleFile(event.dataTransfer.files?.[0]);
+        }}
+      >
         <input
           id="audio-upload"
           className="sr-only"
@@ -29,12 +55,7 @@ export function UploadPanel({
               return;
             }
 
-            const file = event.target.files?.[0];
-
-            if (file) {
-              onFileSelect(file);
-            }
-
+            handleFile(event.target.files?.[0]);
             event.currentTarget.value = '';
           }}
         />

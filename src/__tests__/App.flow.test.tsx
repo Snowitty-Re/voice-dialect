@@ -96,7 +96,7 @@ describe('App flow', () => {
 
   it('preserves the global URL constructor while stubbing blob helpers', () => {
     expect(URL.prototype).toBeDefined();
-    expect(URL.createObjectURL(new Blob())).toBe('blob:demo-audio');
+    expect(URL.createObjectURL(new Blob())).toBe('blob:demo-audio-1');
   });
 
   it('clears the completed interim result shell when a new valid file is uploaded', async () => {
@@ -119,5 +119,34 @@ describe('App flow', () => {
 
     expect(screen.queryByText('最可能接近')).not.toBeInTheDocument();
     expect(screen.getByText('replacement.mp3')).toBeInTheDocument();
+  });
+
+  it('accepts a valid file dropped onto the upload surface', () => {
+    render(<App />);
+
+    const file = new File(['voice'], 'dropped.mp3', { type: 'audio/mpeg' });
+    fireEvent.drop(screen.getByText('拖拽音频到此处，或点击选择本地文件'), {
+      dataTransfer: {
+        files: [file],
+      },
+    });
+
+    expect(screen.getByText('dropped.mp3')).toBeInTheDocument();
+  });
+
+  it('uses a fresh blob URL for each valid upload', () => {
+    render(<App />);
+
+    const firstFile = new File(['voice'], 'sample.mp3', { type: 'audio/mpeg' });
+    const secondFile = new File(['voice-2'], 'replacement.mp3', { type: 'audio/mpeg' });
+    const input = screen.getByLabelText('上传方言音频');
+
+    fireEvent.change(input, { target: { files: [firstFile] } });
+    fireEvent.change(input, { target: { files: [secondFile] } });
+    const secondAudio = document.querySelector('audio');
+
+    expect(URL.createObjectURL).toHaveBeenNthCalledWith(1, firstFile);
+    expect(URL.createObjectURL).toHaveBeenNthCalledWith(2, secondFile);
+    expect(secondAudio).toHaveAttribute('src', 'blob:demo-audio-2');
   });
 });
