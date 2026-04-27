@@ -300,4 +300,42 @@ describe('App flow', () => {
     expect(screen.queryByText('第六候选')).not.toBeInTheDocument();
     expect(screen.getByText('第五候选')).toBeInTheDocument();
   });
+
+  it('surfaces pre-upload and invalid-upload errors, then resets to the empty preview state', async () => {
+    vi.spyOn(analysisModule, 'generateDemoAnalysis').mockReturnValue(demoScenarios[0]);
+
+    render(<App />);
+
+    fireEvent.click(screen.getAllByRole('button', { name: '开始分析' })[0]);
+
+    expect(
+      screen.getByText('请先选择音频文件，再开始分析。'),
+    ).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText('上传方言音频'), {
+      target: { files: [new File(['bad'], 'bad.txt', { type: 'text/plain' })] },
+    });
+
+    expect(
+      screen.getByText('请上传 MP3、WAV、M4A 或 OGG 音频文件。'),
+    ).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText('上传方言音频'), {
+      target: { files: [new File(['voice'], 'sample.mp3', { type: 'audio/mpeg' })] },
+    });
+    fireEvent.click(screen.getByRole('button', { name: '开始分析' }));
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3600);
+    });
+
+    expect(screen.getByText('最可能接近')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '重新上传，再测一次' }));
+
+    expect(screen.queryByText('最可能接近')).not.toBeInTheDocument();
+    expect(
+      screen.getByText('上传后将在这里显示文件信息、音频预览和分析入口。'),
+    ).toBeInTheDocument();
+  });
 });

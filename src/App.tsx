@@ -138,6 +138,7 @@ export default function App() {
       return;
     }
 
+    setErrorMessage(null);
     setAnalysis(null);
     setStageIndex(0);
     setIsAnalyzing(true);
@@ -175,7 +176,11 @@ export default function App() {
         ) : (
           <section className="panel preview-panel panel-empty">
             <p>上传后将在这里显示文件信息、音频预览和分析入口。</p>
-            <button className="primary-button" type="button" disabled>
+            <button
+              className="primary-button"
+              type="button"
+              onClick={handleAnalyze}
+            >
               开始分析
             </button>
           </section>

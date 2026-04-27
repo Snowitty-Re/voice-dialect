@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import App from '../App';
 
 describe('App shell', () => {
-  it('renders the hero copy and disabled analysis button before upload', () => {
+  it('renders the hero copy and initial analysis entry before upload', () => {
     render(<App />);
 
     expect(
@@ -12,6 +12,6 @@ describe('App shell', () => {
     expect(
       screen.getByText('上传一段方言片段，获得概率化地域候选'),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '开始分析' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: '开始分析' })).toBeEnabled();
   });
 });
