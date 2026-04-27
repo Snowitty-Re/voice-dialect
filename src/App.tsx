@@ -9,6 +9,17 @@ import type { DialectAnalysisResult } from './types/dialect';
 const ANALYSIS_STAGE_INTERVAL = 1200;
 const TOTAL_STAGE_COUNT = 3;
 
+function getFileAnalysisSeed(file: File) {
+  const metadata = `${file.name}:${file.size}:${file.type}`;
+  let hash = 0;
+
+  for (const character of metadata) {
+    hash = (hash * 31 + character.charCodeAt(0)) >>> 0;
+  }
+
+  return hash;
+}
+
 export default function App() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
@@ -34,7 +45,7 @@ export default function App() {
       window.setTimeout(() => setStageIndex(1), ANALYSIS_STAGE_INTERVAL),
       window.setTimeout(() => setStageIndex(2), ANALYSIS_STAGE_INTERVAL * 2),
       window.setTimeout(() => {
-        setAnalysis(generateDemoAnalysis());
+        setAnalysis(generateDemoAnalysis(selectedFile ? getFileAnalysisSeed(selectedFile) : undefined));
         setIsAnalyzing(false);
       }, ANALYSIS_STAGE_INTERVAL * TOTAL_STAGE_COUNT),
     ];
@@ -42,7 +53,7 @@ export default function App() {
     return () => {
       timers.forEach((timer) => window.clearTimeout(timer));
     };
-  }, [isAnalyzing]);
+  }, [isAnalyzing, selectedFile]);
 
   const readyToAnalyze = useMemo(
     () => Boolean(selectedFile && audioUrl && !isAnalyzing),

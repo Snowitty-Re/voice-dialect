@@ -47,7 +47,7 @@ export function UploadPanel({
           id="audio-upload"
           className="sr-only"
           type="file"
-          accept="audio/mp3,audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,audio/ogg"
+          accept="audio/mp3,audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,audio/ogg,.mp3,.wav,.m4a,.ogg"
           aria-label="上传方言音频"
           disabled={disabled}
           onChange={(event) => {

@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
+import * as analysisModule from '../lib/generateDemoAnalysis';
 
 describe('App flow', () => {
   beforeEach(() => {
@@ -182,5 +183,41 @@ describe('App flow', () => {
     vi.mocked(URL.createObjectURL).mockImplementation(() => 'blob:overridden');
 
     expect(firstUrl).toBe('blob:demo-audio-1');
+  });
+
+  it('exposes both MIME and extension forms in the upload accept attribute', () => {
+    render(<App />);
+
+    expect(screen.getByLabelText('上传方言音频')).toHaveAttribute(
+      'accept',
+      'audio/mp3,audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,audio/ogg,.mp3,.wav,.m4a,.ogg',
+    );
+  });
+
+  it('uses the same derived seed when analyzing the same uploaded file again', async () => {
+    const generateDemoAnalysisSpy = vi.spyOn(analysisModule, 'generateDemoAnalysis');
+
+    render(<App />);
+
+    const file = new File(['voice'], 'sample.mp3', { type: 'audio/mpeg' });
+    const input = screen.getByLabelText('上传方言音频');
+
+    fireEvent.change(input, { target: { files: [file] } });
+    fireEvent.click(screen.getByRole('button', { name: '开始分析' }));
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3600);
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: '重新上传，再测一次' }));
+    fireEvent.change(input, { target: { files: [file] } });
+    fireEvent.click(screen.getByRole('button', { name: '开始分析' }));
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3600);
+    });
+
+    expect(generateDemoAnalysisSpy).toHaveBeenCalledTimes(2);
+    expect(generateDemoAnalysisSpy.mock.calls[0][0]).toBe(generateDemoAnalysisSpy.mock.calls[1][0]);
   });
 });
