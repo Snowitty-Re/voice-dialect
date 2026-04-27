@@ -27,18 +27,19 @@ export function UploadPanel({
         className="upload-dropzone"
         htmlFor="audio-upload"
         onDragOver={(event) => {
+          event.preventDefault();
+
           if (disabled) {
             return;
           }
-
-          event.preventDefault();
         }}
         onDrop={(event) => {
+          event.preventDefault();
+
           if (disabled) {
             return;
           }
 
-          event.preventDefault();
           handleFile(event.dataTransfer.files?.[0]);
         }}
       >

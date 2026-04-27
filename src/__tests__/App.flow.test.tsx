@@ -149,4 +149,38 @@ describe('App flow', () => {
     expect(URL.createObjectURL).toHaveBeenNthCalledWith(2, secondFile);
     expect(secondAudio).toHaveAttribute('src', 'blob:demo-audio-2');
   });
+
+  it('prevents default drop behavior while disabled and keeps the current file', () => {
+    render(<App />);
+
+    const firstFile = new File(['voice'], 'sample.mp3', { type: 'audio/mpeg' });
+    const secondFile = new File(['voice-2'], 'replacement.mp3', { type: 'audio/mpeg' });
+    const uploadSurface = screen.getByText('拖拽音频到此处，或点击选择本地文件');
+
+    fireEvent.change(screen.getByLabelText('上传方言音频'), {
+      target: { files: [firstFile] },
+    });
+    fireEvent.click(screen.getByRole('button', { name: '开始分析' }));
+
+    const dropEvent = new Event('drop', { bubbles: true, cancelable: true });
+    Object.defineProperty(dropEvent, 'dataTransfer', {
+      value: { files: [secondFile] },
+    });
+
+    const defaultPreventedBeforeDispatch = dropEvent.defaultPrevented;
+    uploadSurface.dispatchEvent(dropEvent);
+
+    expect(defaultPreventedBeforeDispatch).toBe(false);
+    expect(dropEvent.defaultPrevented).toBe(true);
+    expect(screen.getByText('sample.mp3')).toBeInTheDocument();
+    expect(screen.queryByText('replacement.mp3')).not.toBeInTheDocument();
+  });
+
+  it('restores the default blob helper behavior before each test', () => {
+    const firstUrl = URL.createObjectURL(new Blob());
+
+    vi.mocked(URL.createObjectURL).mockImplementation(() => 'blob:overridden');
+
+    expect(firstUrl).toBe('blob:demo-audio-1');
+  });
 });
