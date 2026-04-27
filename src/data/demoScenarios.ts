@@ -14,13 +14,14 @@ function getTopCandidate(candidates: ScenarioDefinition['candidates']) {
 function createScenario(
   scenario: ScenarioDefinition,
 ): DialectAnalysisResult {
-  const winningCandidate = getTopCandidate(scenario.candidates);
+  const { topCandidateDescription, ...analysisResult } = scenario;
+  const winningCandidate = getTopCandidate(analysisResult.candidates);
 
   return {
-    ...scenario,
+    ...analysisResult,
     topCandidate: {
       ...winningCandidate,
-      description: scenario.topCandidateDescription,
+      description: topCandidateDescription,
     },
   };
 }

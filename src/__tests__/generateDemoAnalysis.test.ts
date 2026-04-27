@@ -68,4 +68,10 @@ describe('generateDemoAnalysis', () => {
       '候选点集中在长株潭与湘北过渡区域。',
     );
   });
+
+  it('does not expose helper-only scenario fields in the returned result', () => {
+    const result = generateDemoAnalysis(0) as Record<string, unknown>;
+
+    expect(result).not.toHaveProperty('topCandidateDescription');
+  });
 });
