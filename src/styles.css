@@ -220,10 +220,6 @@ body {
   color: var(--panel-text);
 }
 
-.result-shell-note {
-  margin-top: 20px;
-}
-
 .primary-button {
   border: 0;
   border-radius: 999px;
@@ -239,9 +235,132 @@ body {
   opacity: 0.42;
 }
 
+.result-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.result-grid-bottom {
+  grid-template-columns: 1fr 0.9fr;
+}
+
+.summary-panel h2 {
+  margin: 10px 0 0;
+  font-family: "Noto Serif SC", "Songti SC", serif;
+  font-size: clamp(30px, 4vw, 42px);
+  line-height: 1.2;
+}
+
+.summary-label {
+  margin: 18px 0 0;
+  color: var(--muted-text);
+}
+
+.summary-probability {
+  margin: 12px 0 0;
+  color: var(--accent);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.summary-cluster,
+.summary-copy {
+  line-height: 1.8;
+}
+
+.chart-shell {
+  height: 320px;
+  margin-top: 20px;
+}
+
+.candidate-list {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.candidate-item {
+  padding: 18px;
+  border-radius: 18px;
+  background: rgba(18, 32, 45, 0.04);
+}
+
+.candidate-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.candidate-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.candidate-probability {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.candidate-item p {
+  margin: 10px 0 0;
+  color: var(--muted-text);
+  line-height: 1.7;
+}
+
+.signal-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.signal-chip {
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: rgba(199, 106, 63, 0.12);
+  color: var(--panel-text);
+  font-weight: 600;
+}
+
+.disclaimer-copy {
+  margin: 18px 0 0;
+  color: var(--muted-text);
+  line-height: 1.8;
+}
+
+.secondary-button {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  padding: 14px 22px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #f5efe7;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.reset-row {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+}
+
 @media (max-width: 860px) {
   .app-grid,
-  .file-meta {
+  .file-meta,
+  .result-grid,
+  .result-grid-bottom {
     grid-template-columns: 1fr;
+  }
+
+  .chart-shell {
+    height: 280px;
   }
 }

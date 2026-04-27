@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
 import * as analysisModule from '../lib/generateDemoAnalysis';
+import { demoScenarios } from '../data/demoScenarios';
 
 describe('App flow', () => {
   beforeEach(() => {
@@ -14,7 +15,9 @@ describe('App flow', () => {
     vi.useRealTimers();
   });
 
-  it('uploads a valid file and finishes a staged analysis', async () => {
+  it('uploads, analyzes, and renders the top candidate breakdown', async () => {
+    vi.spyOn(analysisModule, 'generateDemoAnalysis').mockReturnValue(demoScenarios[0]);
+
     render(<App />);
 
     const file = new File(['voice'], 'sample.mp3', { type: 'audio/mpeg' });
@@ -35,8 +38,14 @@ describe('App flow', () => {
 
     expect(screen.getByText('最可能接近')).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: '重新上传，再测一次' }),
+      screen.getByRole('heading', { name: '四川省成都市双流区' }),
     ).toBeInTheDocument();
+    expect(screen.getByText('概率参考 24%')).toBeInTheDocument();
+    expect(screen.getByTestId('region-pie-chart')).toBeInTheDocument();
+    expect(
+      screen.getByText('高概率候选主要聚集在川东至渝西口音带。'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('语调上扬明显')).toBeInTheDocument();
   });
 
   it('allows selecting the same file again after reset', async () => {

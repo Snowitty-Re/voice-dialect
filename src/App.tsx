@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnalysisProgress } from './components/AnalysisProgress';
 import { AudioPreview } from './components/AudioPreview';
+import { CandidateList } from './components/CandidateList';
+import { RegionPieChart } from './components/RegionPieChart';
+import { ResultSummary } from './components/ResultSummary';
+import { SignalTags } from './components/SignalTags';
 import { UploadPanel } from './components/UploadPanel';
 import { generateDemoAnalysis } from './lib/generateDemoAnalysis';
 import { validateAudioFile } from './lib/fileValidation';
@@ -148,14 +152,28 @@ export default function App() {
 
       {isAnalyzing ? <AnalysisProgress stageIndex={stageIndex} /> : null}
       {analysis ? (
-        <section className="panel result-shell-note">
-          <p className="section-kicker">分析结果占位</p>
-          <h2>最可能接近</h2>
-          <p>结果卡片将在下一任务接入，当前先保留流程落点。</p>
-          <button className="primary-button" type="button" onClick={handleReset}>
-            重新上传，再测一次
-          </button>
-        </section>
+        <>
+          <section className="result-grid">
+            <ResultSummary analysis={analysis} />
+            <RegionPieChart candidates={analysis.candidates} />
+          </section>
+          <section className="result-grid result-grid-bottom">
+            <CandidateList candidates={analysis.candidates} />
+            <SignalTags
+              signals={analysis.signals}
+              disclaimer={analysis.disclaimer}
+            />
+          </section>
+          <div className="reset-row">
+            <button
+              className="secondary-button"
+              type="button"
+              onClick={handleReset}
+            >
+              重新上传，再测一次
+            </button>
+          </div>
+        </>
       ) : null}
     </main>
   );
