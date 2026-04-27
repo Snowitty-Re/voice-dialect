@@ -98,4 +98,26 @@ describe('App flow', () => {
     expect(URL.prototype).toBeDefined();
     expect(URL.createObjectURL(new Blob())).toBe('blob:demo-audio');
   });
+
+  it('clears the completed interim result shell when a new valid file is uploaded', async () => {
+    render(<App />);
+
+    const firstFile = new File(['voice'], 'sample.mp3', { type: 'audio/mpeg' });
+    const secondFile = new File(['voice-2'], 'replacement.mp3', { type: 'audio/mpeg' });
+    const input = screen.getByLabelText('上传方言音频');
+
+    fireEvent.change(input, { target: { files: [firstFile] } });
+    fireEvent.click(screen.getByRole('button', { name: '开始分析' }));
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3600);
+    });
+
+    expect(screen.getByText('最可能接近')).toBeInTheDocument();
+
+    fireEvent.change(input, { target: { files: [secondFile] } });
+
+    expect(screen.queryByText('最可能接近')).not.toBeInTheDocument();
+    expect(screen.getByText('replacement.mp3')).toBeInTheDocument();
+  });
 });

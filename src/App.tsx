@@ -79,6 +79,8 @@ export default function App() {
     }
 
     setErrorMessage(null);
+    setAnalysis(null);
+    setStageIndex(0);
     setSelectedFile(file);
     setAudioUrl(URL.createObjectURL(file));
   };
