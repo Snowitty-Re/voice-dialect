@@ -49,10 +49,27 @@ export default function App() {
     [audioUrl, isAnalyzing, selectedFile],
   );
 
+  const clearPreviewState = () => {
+    if (audioUrl) {
+      URL.revokeObjectURL(audioUrl);
+    }
+
+    setSelectedFile(null);
+    setAudioUrl(null);
+    setAnalysis(null);
+    setStageIndex(0);
+    setIsAnalyzing(false);
+  };
+
   const handleFileSelect = (file: File) => {
+    if (isAnalyzing) {
+      return;
+    }
+
     const validation = validateAudioFile(file);
 
     if (!validation.ok) {
+      clearPreviewState();
       setErrorMessage(validation.message);
       return;
     }
@@ -62,8 +79,6 @@ export default function App() {
     }
 
     setErrorMessage(null);
-    setAnalysis(null);
-    setStageIndex(0);
     setSelectedFile(file);
     setAudioUrl(URL.createObjectURL(file));
   };
@@ -80,16 +95,8 @@ export default function App() {
   };
 
   const handleReset = () => {
-    if (audioUrl) {
-      URL.revokeObjectURL(audioUrl);
-    }
-
-    setSelectedFile(null);
-    setAudioUrl(null);
-    setStageIndex(0);
-    setIsAnalyzing(false);
+    clearPreviewState();
     setErrorMessage(null);
-    setAnalysis(null);
   };
 
   return (
@@ -104,7 +111,11 @@ export default function App() {
       </section>
 
       <section className="app-grid">
-        <UploadPanel onFileSelect={handleFileSelect} errorMessage={errorMessage} />
+        <UploadPanel
+          onFileSelect={handleFileSelect}
+          errorMessage={errorMessage}
+          disabled={isAnalyzing}
+        />
         {selectedFile && audioUrl ? (
           <AudioPreview
             file={selectedFile}

@@ -1,9 +1,14 @@
 type UploadPanelProps = {
   onFileSelect: (file: File) => void;
   errorMessage: string | null;
+  disabled: boolean;
 };
 
-export function UploadPanel({ onFileSelect, errorMessage }: UploadPanelProps) {
+export function UploadPanel({
+  onFileSelect,
+  errorMessage,
+  disabled,
+}: UploadPanelProps) {
   return (
     <section className="panel upload-panel">
       <div className="panel-heading">
@@ -17,12 +22,20 @@ export function UploadPanel({ onFileSelect, errorMessage }: UploadPanelProps) {
           type="file"
           accept="audio/mp3,audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,audio/ogg"
           aria-label="上传方言音频"
+          disabled={disabled}
           onChange={(event) => {
+            if (disabled) {
+              event.currentTarget.value = '';
+              return;
+            }
+
             const file = event.target.files?.[0];
 
             if (file) {
               onFileSelect(file);
             }
+
+            event.currentTarget.value = '';
           }}
         />
         <span className="upload-badge">Drop / Select</span>
