@@ -1,0 +1,36 @@
+export const MAX_AUDIO_BYTES = 12 * 1024 * 1024;
+
+const SUPPORTED_TYPES = new Set([
+  'audio/mpeg',
+  'audio/mp3',
+  'audio/wav',
+  'audio/x-wav',
+  'audio/mp4',
+  'audio/x-m4a',
+  'audio/ogg',
+]);
+
+type ValidationResult =
+  | { ok: true }
+  | {
+      ok: false;
+      message: string;
+    };
+
+export function validateAudioFile(file: File): ValidationResult {
+  if (!SUPPORTED_TYPES.has(file.type)) {
+    return {
+      ok: false,
+      message: '请上传 MP3、WAV、M4A 或 OGG 音频文件。',
+    };
+  }
+
+  if (file.size > MAX_AUDIO_BYTES) {
+    return {
+      ok: false,
+      message: '音频文件需小于 12MB，便于现场演示快速处理。',
+    };
+  }
+
+  return { ok: true };
+}
