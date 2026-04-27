@@ -1,9 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { validateAudioFile } from '../lib/fileValidation';
+import { MAX_AUDIO_BYTES, validateAudioFile } from '../lib/fileValidation';
 
 describe('validateAudioFile', () => {
   it('accepts supported audio files up to 12 MB', () => {
     const file = new File(['demo'], 'dialect.mp3', { type: 'audio/mpeg' });
+
+    expect(validateAudioFile(file)).toEqual({ ok: true });
+  });
+
+  it('accepts files exactly at the 12 MB boundary', () => {
+    const file = new File([new Uint8Array(MAX_AUDIO_BYTES)], 'exact.wav', {
+      type: 'audio/wav',
+    });
+
+    expect(validateAudioFile(file)).toEqual({ ok: true });
+  });
+
+  it('accepts supported extensions when the MIME type is empty', () => {
+    const file = new File(['demo'], 'dialect.ogg', { type: '' });
 
     expect(validateAudioFile(file)).toEqual({ ok: true });
   });

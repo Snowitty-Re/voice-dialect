@@ -10,6 +10,8 @@ const SUPPORTED_TYPES = new Set([
   'audio/ogg',
 ]);
 
+const SUPPORTED_EXTENSIONS = new Set(['.mp3', '.wav', '.m4a', '.ogg']);
+
 type ValidationResult =
   | { ok: true }
   | {
@@ -17,8 +19,18 @@ type ValidationResult =
       message: string;
     };
 
+function hasSupportedAudioExtension(fileName: string) {
+  const extensionStart = fileName.lastIndexOf('.');
+
+  if (extensionStart === -1) {
+    return false;
+  }
+
+  return SUPPORTED_EXTENSIONS.has(fileName.slice(extensionStart).toLowerCase());
+}
+
 export function validateAudioFile(file: File): ValidationResult {
-  if (!SUPPORTED_TYPES.has(file.type)) {
+  if (!SUPPORTED_TYPES.has(file.type) && !hasSupportedAudioExtension(file.name)) {
     return {
       ok: false,
       message: '请上传 MP3、WAV、M4A 或 OGG 音频文件。',
